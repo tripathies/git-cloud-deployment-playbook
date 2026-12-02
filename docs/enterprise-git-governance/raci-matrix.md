@@ -1,6 +1,6 @@
 # Enterprise Git Governance — RACI Matrix
 
-R = Responsible (does the work); A = Accountable (owns the outcome); C = Consulted; I = Informed. Assign named people and teams in the organisation's service catalogue. One accountable owner per decision wherever practical.
+R = Responsible (performs the work); A = Accountable (owns the outcome); C = Consulted; I = Informed. Assign named teams and people in the organisation's service catalogue. Keep one accountable owner per decision wherever practical.
 
 | Activity / control | Developer / squad | Application owner | Platform engineering | Cloud operations | Security / identity | Enterprise architecture | FinOps | Release approver |
 |---|---|---|---|---|---|---|---|---|
@@ -23,14 +23,11 @@ R = Responsible (does the work); A = Accountable (owns the outcome); C = Consult
 | Incident response and rollback | R | A | R | R | C | I | I | I |
 | Architecture exception acceptance | C | R | C | C | C | A | C | I |
 
-## Separation-of-duties rules
+## Separation of duties
+- A PR author should not be the only approver of a material production change.
+- A production release approver should be independent of the person requesting the release where policy requires it.
+- Repository Admin, cloud Owner and production release approver are distinct privileges; do not assign all to a broad developer group.
+- Security and architecture are consulted according to risk, not automatically for every low-risk UI change.
+- Emergency bypass requires incident/change ID, named authoriser, reason, time-bound access and retrospective review.
 
-- A pull request author should not be the only approver of a material production change.
-- A production release approver should be independent of the person requesting/triggering release where policy requires it.
-- Repository Admin, cloud Owner and production release approver are distinct privileges; do not assign them by default to the same broad developer group.
-- Security and architecture are consulted according to risk, not automatically added to every low-risk UI change.
-- Emergency bypass requires a defined incident/change ID, named authoriser, reason, time-bound access and retrospective review.
-
-## Tailoring
-
-For a small team, one person may fulfil multiple roles. Record the combined role and compensating control. For regulated or critical services, preserve independent review and evidence.
+For small teams, one person may fulfil multiple roles. Record the combined role and compensating control. For regulated/critical services, preserve independent review and evidence.
