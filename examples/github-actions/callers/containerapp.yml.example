@@ -19,4 +19,3 @@ jobs:
       azure_rg: rg-platform-prod
       app_name: ca-mcp-rag-prod
       acr_name: acrpipelineprod
-    secrets: inherit

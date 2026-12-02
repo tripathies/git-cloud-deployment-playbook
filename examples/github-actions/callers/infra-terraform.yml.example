@@ -17,7 +17,6 @@ jobs:
       deploy_type: terraform
       working_dir: infra/environments/dev
       environment: dev
-    secrets: inherit
 
 # Study example; do not enable until backend, variables, OIDC roles,
 # protected environments and plan/apply separation are configured.

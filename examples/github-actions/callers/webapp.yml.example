@@ -18,4 +18,3 @@ jobs:
       environment: production
       azure_rg: rg-portal-prod
       app_name: webapp-portal-prod
-    secrets: inherit
