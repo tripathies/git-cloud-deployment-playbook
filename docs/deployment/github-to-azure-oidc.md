@@ -193,3 +193,25 @@ Enable the storage account's approved security baseline (secure transfer, public
 | Deployment gets 403 after Azure login | Azure authentication worked; target service RBAC is still missing |
 
 Never solve a 403 by permanently assigning Owner or cluster-admin. Identify the denied operation and grant the narrow role at the required scope.
+
+
+## 11. App Service custom-container identity separation
+
+Create GitHub Environments `webapp-container-dev` and `webapp-container-prod`. Add a federated credential for each environment. For example:
+
+    repo:tripathies/git-cloud-deployment-playbook:environment:webapp-container-dev
+
+The container-build Environment uses the existing `AZURE_ACR_BUILD_CLIENT_ID` identity with ACR push access. The target Web App Environment uses a separate `AZURE_WEBAPP_CONTAINER_DEPLOY_CLIENT_ID` identity with permission to configure and restart the specific Web App (for example, Website Contributor scoped to that app).
+
+Set these target Environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `AZURE_WEBAPP_CONTAINER_DEPLOY_CLIENT_ID` | GitHub-to-Azure federated deployment identity |
+| `AZURE_RESOURCE_GROUP` | Resource Group containing the Web App |
+| `WEBAPP_NAME` | Existing Linux App Service Web App |
+| `WEBSITES_PORT` | Container listening port (8080 for the sample) |
+| `HEALTH_URL` | Public/reachable health endpoint used after restart |
+| `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | Tenant and subscription identifiers |
+
+On the Web App itself, enable a system-assigned managed identity and grant it ACR pull access at the registry scope. This is the runtime image-pull identity; it is not the GitHub OIDC deployment identity. Configure App Service to use managed-identity credentials for ACR. The deployment workflow intentionally uses the digest of the built image and never stores registry credentials. See [App Service custom containers](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container).

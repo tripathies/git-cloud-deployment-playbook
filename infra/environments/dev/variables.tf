@@ -14,11 +14,11 @@ variable "resource_group_name" {
 }
 
 variable "acr_name" {
-  description = "Globally unique ACR name: 5-50 alphanumeric characters."
+  description = "Globally unique ACR name: 5-50 lowercase alphanumeric characters."
   type        = string
 
   validation {
-    condition     = can(regex("^[a-zA-Z0-9]{5,50}$", var.acr_name))
+    condition     = can(regex("^[a-z0-9]{5,50}$", var.acr_name))
     error_message = "acr_name must be 5-50 alphanumeric characters."
   }
 }

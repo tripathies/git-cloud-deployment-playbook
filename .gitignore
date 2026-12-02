@@ -33,3 +33,7 @@ coverage/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Generated Terraform backend configuration / saved plan
+backend.hcl
+tfplan

@@ -82,6 +82,19 @@ The current generic example expects dist/ output. Adapt packaging for Next.js st
 
 For a container-based Web App, use the container-image pipeline and point the Web App to the exact ACR image digest. Grant the Web App's managed identity ACR pull access; avoid ACR admin credentials.
 
+
+### Custom-container Web App variant
+
+For a Web App that runs a container image rather than a zip/package, use the separate custom-container pipeline:
+
+- `.github/workflows/reusable-webapp-container.yml` — callable build/push/deploy workflow.
+- `.github/workflows/webapp-container-release.yml` — manual sample release entry point.
+- `examples/container-app/` — sample Dockerfile and HTTP application.
+
+The flow builds the image, pushes it to ACR using the GitHub build identity, records the immutable image digest, and configures the existing Linux App Service Web App to use that digest. The Web App's own managed identity must have ACR pull permission. The GitHub deployment identity configures and restarts the Web App; these are three separate permissions and should not be collapsed into one identity.
+
+The sample expects `WEBSITES_PORT` to match the port the container listens on (8080), plus a reachable `HEALTH_URL`. For private ACR / private App Service networking, the runner and Web App need the approved network/DNS path. Do not use ACR admin credentials or store registry passwords in GitHub. See [Configure a custom container for App Service](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container).
+
 ## 6. Function App release
 
 reusable-function.yml packages a source directory with host.json at its root, then deploys the package. The build/package step must match the chosen language and programming model. .NET isolated, Python, Java and Node.js have different build outputs and runtime requirements.

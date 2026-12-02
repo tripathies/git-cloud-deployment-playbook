@@ -1,0 +1,25 @@
+name: Web App custom-container sample release
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Protected target Environment
+        required: true
+        type: choice
+        options:
+          - webapp-container-dev
+          - webapp-container-prod
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/reusable-webapp-container.yml
+    with:
+      working_dir: examples/container-app
+      environment: ${{ inputs.environment }}
+
+# Manual only. Provision the Linux Web App, configure its managed identity with
+# AcrPull on ACR, configure OIDC/RBAC/Environments, then run this workflow.

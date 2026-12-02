@@ -6,6 +6,19 @@ A practical study and interview playbook for an organisation-ready Git operating
 
 > **Learning first. Production only after configuration.** Examples are templates. Replace team handles, cloud identities, environment values, paths, policies and deployment targets before running them.
 
+## Developer-to-Azure deployment path
+
+The playbook documents the full route from a developer workstation to Azure:
+
+1. [VS Code to GitHub](docs/deployment/vscode-to-github.md) — sign in, clone, branch, commit, push and open a PR.
+2. [GitHub to Azure OIDC](docs/deployment/github-to-azure-oidc.md) — create Entra federated identities, assign Azure RBAC, bootstrap Terraform state and configure GitHub Environments.
+3. [Azure delivery paths](docs/deployment/azure-delivery-paths.md) — infrastructure release and target selection for Container Apps, source/package Web Apps, custom-container Web Apps, Functions and AKS.
+4. [AKS runbook](docs/deployment/aks-runbook.md) — cluster prerequisites, ACR pull identity, kubelogin, namespace-scoped deployment and rollback.
+
+![VS Code to GitHub to Azure delivery](diagrams/vscode-github-azure-delivery.svg)
+
+The starter Terraform roots in `infra/environments/dev` and `infra/environments/prod` provision a Resource Group and ACR. They are deliberately not complete landing zones. The reusable AKS release workflow and manual entry point are `.github/workflows/reusable-aks.yml` and `.github/workflows/aks-release.yml`. The custom-container Web App path is in `.github/workflows/reusable-webapp-container.yml` and `.github/workflows/webapp-container-release.yml`.
+
 ## Enterprise operating model
 
 ![Enterprise Git operating model](diagrams/enterprise-git-operating-model.svg)
@@ -44,7 +57,7 @@ enterprise-platform/
 ├── infra/
 │   ├── bootstrap/                  # State and identity bootstrap
 │   ├── modules/                    # Reusable IaC modules
-│   └── environments/               # dev / staging / prod root stacks
+│   └── environments/\n│       ├── dev/                    # Resource Group + ACR starter root\n│       └── prod/                   # Production-shaped Resource Group + ACR root
 ├── apps/
 │   ├── mcp-rag-server/             # Container workload example
 │   ├── portal-webapp/              # Web App example
