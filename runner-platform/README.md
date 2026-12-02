@@ -54,6 +54,7 @@ A shared organization-level runner pool is a future option only after moving rep
 - orchestration.md — KEDA and Container Apps job settings
 - cost-controls.md — free-grant arithmetic, budgets and cost guardrails
 - operations-runbook.md — setup, validation, failure handling, rotation and rollback
+- REFERENCES.md — authoritative Microsoft, KEDA and GitHub sources and assumptions
 - container/ — non-secret runner image and ephemeral bootstrap
 - scripts/create-repo-jobs.sh — creates one Event Job per allowlisted private repository
 - examples/aca-runner-private-repo.yml.example — workflow example, not active in this public repository
