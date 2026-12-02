@@ -1,0 +1,114 @@
+name: GEAR Stage-Gate / Architecture Intake
+description: Capture business demand, reuse assessment, design risk and build-vs-buy before implementation.
+title: "[GEAR Intake]: "
+labels: ["gear-intake", "architecture-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form before a material architecture or platform build.
+        Never include credentials, customer records or restricted production data.
+  - type: input
+    id: gear_id
+    attributes:
+      label: GEAR Asset ID / demand ID
+      placeholder: "Approved asset ID or NEW - pending registration"
+    validations:
+      required: true
+  - type: input
+    id: work_item
+    attributes:
+      label: Jira / Azure Boards work item
+      placeholder: "PROJ-1234"
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Business sponsor and accountable product owner
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Business problem, users and measurable outcome
+    validations:
+      required: true
+  - type: checkboxes
+    id: reuse
+    attributes:
+      label: Reuse and build-vs-buy assessment
+      options:
+        - label: I checked the GEAR/platform catalogue for an existing API, MCP, RAG or shared service.
+          required: true
+        - label: I assessed approved M365 Copilot / Copilot Studio or another existing platform capability.
+          required: true
+        - label: I documented why reuse or buy is insufficient if proposing a new build.
+          required: true
+  - type: dropdown
+    id: data_classification
+    attributes:
+      label: Highest data classification
+      options:
+        - Public
+        - Internal
+        - Confidential
+        - Restricted / regulated
+        - Not yet determined
+    validations:
+      required: true
+  - type: textarea
+    id: residency
+    attributes:
+      label: Data residency, sovereignty, retention and regulatory constraints
+    validations:
+      required: true
+  - type: textarea
+    id: integrations
+    attributes:
+      label: Data flows, identities, APIs and dependencies
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Proposed risk tier
+      options:
+        - Low — isolated UI / documentation
+        - Medium — application behaviour / API
+        - High — production infrastructure / identity / network / sensitive data
+        - Critical — regulated boundary / model risk / material control exception
+    validations:
+      required: true
+  - type: input
+    id: cost
+    attributes:
+      label: Monthly cost estimate, currency and assumptions
+    validations:
+      required: true
+  - type: textarea
+    id: ai_controls
+    attributes:
+      label: AI / model / agent controls (if applicable)
+      description: Prompt owner, evaluation data, grounding, latency, safety, human approval for state-changing tools and monitoring.
+  - type: textarea
+    id: options
+    attributes:
+      label: Options considered and recommendation
+    validations:
+      required: true
+  - type: textarea
+    id: operations
+    attributes:
+      label: Support, resilience, RTO/RPO and rollback approach
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Submitter confirmation
+      options:
+        - label: Business and technical owners are identified.
+          required: true
+        - label: No credentials or personal/customer data are included.
+          required: true
