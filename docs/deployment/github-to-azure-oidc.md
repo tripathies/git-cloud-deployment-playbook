@@ -195,23 +195,53 @@ Enable the storage account's approved security baseline (secure transfer, public
 Never solve a 403 by permanently assigning Owner or cluster-admin. Identify the denied operation and grant the narrow role at the required scope.
 
 
-## 11. App Service custom-container identity separation
+## 10. Environment-specific variables and matching federated subjects
 
-Create GitHub Environments `webapp-container-dev` and `webapp-container-prod`. Add a federated credential for each environment. For example:
+Use environment-scoped variables so a development job cannot silently deploy to production. The workflow `environment:` determines the GitHub OIDC subject. For the shared image-build environment, the subject is:
 
-    repo:tripathies/git-cloud-deployment-playbook:environment:webapp-container-dev
+    repo:tripathies/git-cloud-deployment-playbook:environment:container-build
 
-The container-build Environment uses the existing `AZURE_ACR_BUILD_CLIENT_ID` identity with ACR push access. The target Web App Environment uses a separate `AZURE_WEBAPP_CONTAINER_DEPLOY_CLIENT_ID` identity with permission to configure and restart the specific Web App (for example, Website Contributor scoped to that app).
+For other jobs, create a federated credential with the exact environment name, for example `dev-plan`, `dev`, `prod-plan`, `prod`, `aks-dev`, `aks-prod`, `webapp-container-dev` or `webapp-container-prod`. The issuer, audience and subject must match the token presented by that workflow.
 
-Set these target Environment variables:
+### Terraform release variables
+
+Set these values in both the plan and apply Environment for each target (dev-plan + dev; prod-plan + prod). Keep target configuration identical across each pair. Only identity client ID and permissions should differ.
 
 | Variable | Purpose |
 |---|---|
-| `AZURE_WEBAPP_CONTAINER_DEPLOY_CLIENT_ID` | GitHub-to-Azure federated deployment identity |
-| `AZURE_RESOURCE_GROUP` | Resource Group containing the Web App |
-| `WEBAPP_NAME` | Existing Linux App Service Web App |
-| `WEBSITES_PORT` | Container listening port (8080 for the sample) |
-| `HEALTH_URL` | Public/reachable health endpoint used after restart |
-| `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | Tenant and subscription identifiers |
+| `AZURE_RESOURCE_GROUP_NAME` | Resource Group Terraform will create |
+| `AZURE_LOCATION` | Approved Azure region |
+| `AZURE_SUBSCRIPTION_ID` | Target subscription |
+| `AZURE_TENANT_ID` | Microsoft Entra tenant |
+| `ACR_NAME` | Globally unique registry name (5–50 alphanumeric characters) |
+| `ACR_SKU` | Basic for learning dev; select an approved production SKU |
+| `TF_VAR_TAGS` | Terraform `map(string)` encoded as a JSON object string |
+| `TFSTATE_RESOURCE_GROUP` | Resource Group containing state Storage Account |
+| `TFSTATE_STORAGE_ACCOUNT` | Existing state Storage Account |
+| `TFSTATE_CONTAINER` | Existing blob container, for example `tfstate` |
+| `TFSTATE_KEY` | Unique state blob key; separate key for each environment |
 
-On the Web App itself, enable a system-assigned managed identity and grant it ACR pull access at the registry scope. This is the runtime image-pull identity; it is not the GitHub OIDC deployment identity. Configure App Service to use managed-identity credentials for ACR. The deployment workflow intentionally uses the digest of the built image and never stores registry credentials. See [App Service custom containers](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container).
+The plan identity needs target read access and required state blob data-plane permissions. The apply identity needs narrowly scoped resource write permissions plus state access. The Storage Account and container must exist before Terraform runs. The backend uses OIDC and Microsoft Entra data-plane authentication; see [Terraform azurerm backend](https://developer.hashicorp.com/terraform/language/backend/azurerm).
+
+### Shared container-build Environment
+
+The `container-build` Environment is used by the Container Apps, AKS and App Service custom-container examples. Set:
+
+- `AZURE_ACR_BUILD_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
+- `ACR_NAME` (registry resource name)
+- `ACR_LOGIN_SERVER` (for example `example.azurecr.io`)
+- `ACR_IMAGE_NAME` (repository/image name, for example `sample-api`)
+
+The identity requires push permission only on the target registry. Use `AcrPush` with classic RBAC registry permissions; use `Container Registry Repository Writer` with a suitable repository condition for an ABAC-enabled registry. The legacy `AcrPush` role is not honored for ABAC-enabled repository permissions. See [ACR ABAC repository permissions](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions).
+
+### AKS target Environments
+
+For `aks-dev` / `aks-prod`, set `AZURE_AKS_DEPLOY_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `AKS_CLUSTER_NAME`, `AKS_NAMESPACE` and `AKS_DEPLOYMENT_NAME`. The deployment identity needs **Azure Kubernetes Service Cluster User Role** on the cluster to retrieve non-admin user credentials and namespace-scoped Kubernetes write access.
+
+Do not automatically assign the built-in **Azure Kubernetes Service RBAC Writer** role without reviewing its permissions. Microsoft documents that it can read Secrets and run Pods as any ServiceAccount in the namespace; at cluster scope it spans namespaces. Prefer a custom role / Kubernetes Role with only the Deployment, ReplicaSet, Pod and Service operations required by the release. Never assign cluster-admin to make a deployment pass. See [Azure built-in container roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/containers).
+
+The AKS kubelet identity needs image-pull permission. Use `AcrPull` when ACR uses classic RBAC registry permissions. When ACR uses `RBAC Registry + ABAC Repository Permissions`, use `Container Registry Repository Reader` with a suitable repository condition; `AcrPull` is not honored in that mode, and `az aks --attach-acr` does not configure the ABAC role. See [AKS–ACR integration](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration).
+
+### App Service custom-container target Environments
+
+For `webapp-container-dev` / `webapp-container-prod`, set `AZURE_WEBAPP_CONTAINER_DEPLOY_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `WEBAPP_NAME`, `WEBSITES_PORT` and `HEALTH_URL`. The GitHub identity configures/restarts the specific Linux Web App. The Web App's own managed identity separately needs ACR image-pull permission: `AcrPull` for classic RBAC registry permissions or `Container Registry Repository Reader` for ABAC repository permissions. The image-build identity, GitHub deploy identity and Web App runtime identity are three separate principals. See [App Service custom containers](https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container).

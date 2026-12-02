@@ -80,7 +80,7 @@ reusable-webapp.yml demonstrates a build-once package flow:
 
 The current generic example expects dist/ output. Adapt packaging for Next.js standalone, server-rendered Node, .NET, Java, Python or the actual runtime. Ensure app settings, slot-sticky values, connection strings and health routes are correct before enabling the production swap.
 
-For a container-based Web App, use the container-image pipeline and point the Web App to the exact ACR image digest. Grant the Web App's managed identity ACR pull access; avoid ACR admin credentials.
+For a container-based Web App, use the custom-container workflow below. Do not reuse the Container Apps deployment step: the App Service configuration API and runtime identity are different. Grant the Web App's managed identity ACR pull access; avoid ACR admin credentials.
 
 
 ### Custom-container Web App variant

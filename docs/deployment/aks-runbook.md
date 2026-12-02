@@ -166,4 +166,4 @@ For deterministic rollback, prefer redeploying a previously recorded image diges
 - [AKS with GitHub Actions](https://learn.microsoft.com/en-us/azure/aks/kubernetes-action)
 - [GitHub Actions deployment to AKS](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/azure-kubernetes-service)
 - [Azure Kubernetes Service RBAC](https://learn.microsoft.com/en-us/azure/aks/manage-azure-rbac)
-- [AKS authenticate from Azure Container Registry](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration)
+- [AKS authenticate from Azure Container Registry](https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration)\n- [Azure built-in container roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/containers)
