@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="920" viewBox="0 0 1500 920" role="img" aria-labelledby="title desc">
+<title id="title">Two-stream enterprise Git deployment architecture</title>
+<desc id="desc">A governed Git repository feeds separate infrastructure as code and application delivery pipelines. Infrastructure provisions cloud resources; application release builds and promotes workload artifacts to those resources. Both streams use OIDC, approvals, audit and verification.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07172b"/><stop offset="1" stop-color="#153653"/></linearGradient>
+<style>
+text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#eef6ff}.muted{fill:#b8cadd}.title{font-size:32px;font-weight:800}.head{font-size:19px;font-weight:800}.body{font-size:16px}.small{font-size:13px}.panel{fill:#102943;stroke:#527b9e;stroke-width:1.5}.git{fill:#253e68;stroke:#819be1;stroke-width:1.5}.iac{fill:#154c60;stroke:#4ac5dd;stroke-width:1.5}.app{fill:#155242;stroke:#52d4a9;stroke-width:1.5}.cloud{fill:#42391e;stroke:#d3b25e;stroke-width:1.5}.arrow{stroke:#b8d7ec;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.dashed{stroke:#8db5d2;stroke-width:2;stroke-dasharray:7 7;fill:none}
+</style></defs>
+<rect width="1500" height="920" rx="24" fill="url(#bg)"/>
+<text x="750" y="54" text-anchor="middle" class="title">TWO-STREAM ENTERPRISE CI/CD ARCHITECTURE</text>
+<text x="750" y="84" text-anchor="middle" class="muted">One Git governance model · two release lifecycles · shared trust and evidence controls</text>
+<rect x="45" y="125" width="260" height="680" rx="18" class="panel"/>
+<text x="175" y="164" text-anchor="middle" class="head">SOURCE + GOVERNANCE</text>
+<rect x="72" y="195" width="206" height="90" rx="12" class="git"/>
+<text x="175" y="230" text-anchor="middle" class="head">Developer branch</text><text x="175" y="258" text-anchor="middle" class="small muted">VS Code · Git · commit</text>
+<rect x="72" y="310" width="206" height="110" rx="12" class="git"/>
+<text x="175" y="345" text-anchor="middle" class="head">Pull request</text><text x="175" y="375" text-anchor="middle" class="small muted">PR template · Copilot</text><text x="175" y="398" text-anchor="middle" class="small muted">CODEOWNERS · CI checks</text>
+<rect x="72" y="445" width="206" height="100" rx="12" class="git"/>
+<text x="175" y="480" text-anchor="middle" class="head">Ruleset gate</text><text x="175" y="510" text-anchor="middle" class="small muted">Review · required checks</text>
+<rect x="72" y="570" width="206" height="90" rx="12" class="git"/>
+<text x="175" y="605" text-anchor="middle" class="head">Protected main</text><text x="175" y="635" text-anchor="middle" class="small muted">Reviewed commit SHA</text>
+<rect x="72" y="690" width="206" height="80" rx="12" class="git"/>
+<text x="175" y="721" text-anchor="middle" class="body">Path-based triggers</text><text x="175" y="746" text-anchor="middle" class="small muted">infra/** or apps/**</text>
+<path d="M175 285 V308 M175 420 V443 M175 545 V568 M175 660 V688" class="arrow"/>
+<path d="M305 730 H345 V330 H365" class="arrow"/><path d="M345 730 V650 H365" class="arrow"/>
+<rect x="365" y="125" width="510" height="350" rx="18" class="iac"/>
+<text x="620" y="164" text-anchor="middle" class="head">STREAM A · INFRASTRUCTURE / IaC</text>
+<rect x="395" y="195" width="210" height="105" rx="12" class="panel"/><text x="500" y="231" text-anchor="middle" class="head">Terraform / Bicep</text><text x="500" y="260" text-anchor="middle" class="small muted">Root stacks + modules</text>
+<rect x="635" y="195" width="210" height="105" rx="12" class="panel"/><text x="740" y="231" text-anchor="middle" class="head">PR validation</text><text x="740" y="260" text-anchor="middle" class="small muted">fmt · validate · policy</text>
+<path d="M605 248 H633" class="arrow"/>
+<rect x="395" y="325" width="210" height="110" rx="12" class="panel"/><text x="500" y="362" text-anchor="middle" class="head">Trusted plan</text><text x="500" y="392" text-anchor="middle" class="small muted">OIDC · remote state</text><text x="500" y="416" text-anchor="middle" class="small muted">saved plan artifact</text>
+<rect x="635" y="325" width="210" height="110" rx="12" class="cloud"/><text x="740" y="362" text-anchor="middle" class="head">Apply approval</text><text x="740" y="392" text-anchor="middle" class="small muted">Protected environment</text><text x="740" y="416" text-anchor="middle" class="small muted">apply exact reviewed plan</text>
+<path d="M500 300 V323 M605 380 H633" class="arrow"/>
+<rect x="925" y="125" width="530" height="350" rx="18" class="app"/>
+<text x="1190" y="164" text-anchor="middle" class="head">STREAM B · APPLICATION / WORKLOAD</text>
+<rect x="955" y="195" width="210" height="105" rx="12" class="panel"/><text x="1060" y="231" text-anchor="middle" class="head">App source</text><text x="1060" y="260" text-anchor="middle" class="small muted">Web · Function · Docker</text>
+<rect x="1195" y="195" width="230" height="105" rx="12" class="panel"/><text x="1310" y="231" text-anchor="middle" class="head">CI build + scan</text><text x="1310" y="260" text-anchor="middle" class="small muted">Test · package · digest</text>
+<path d="M1165 248 H1193" class="arrow"/>
+<rect x="955" y="325" width="210" height="110" rx="12" class="panel"/><text x="1060" y="362" text-anchor="middle" class="head">Staging deploy</text><text x="1060" y="392" text-anchor="middle" class="small muted">Smoke / integration test</text>
+<rect x="1195" y="325" width="230" height="110" rx="12" class="cloud"/><text x="1310" y="362" text-anchor="middle" class="head">Release approval</text><text x="1310" y="392" text-anchor="middle" class="small muted">Promote same artifact</text>
+<path d="M1060 300 V323 M1165 380 H1193" class="arrow"/>
+<rect x="365" y="520" width="1090" height="285" rx="18" class="panel"/>
+<text x="910" y="559" text-anchor="middle" class="head">CLOUD RUNTIME / RESOURCE PLANE</text>
+<rect x="395" y="590" width="305" height="135" rx="12" class="cloud"/><text x="547" y="626" text-anchor="middle" class="head">Azure foundation</text><text x="547" y="657" text-anchor="middle" class="small muted">VNet · private endpoints</text><text x="547" y="682" text-anchor="middle" class="small muted">Identity · storage · data</text>
+<rect x="735" y="590" width="305" height="135" rx="12" class="cloud"/><text x="887" y="626" text-anchor="middle" class="head">Azure workloads</text><text x="887" y="657" text-anchor="middle" class="small muted">Web App · Function App</text><text x="887" y="682" text-anchor="middle" class="small muted">Container Apps · ACR</text>
+<rect x="1075" y="590" width="350" height="135" rx="12" class="cloud"/><text x="1250" y="626" text-anchor="middle" class="head">Other cloud targets</text><text x="1250" y="657" text-anchor="middle" class="small muted">AWS Lambda / ECS / ECR</text><text x="1250" y="682" text-anchor="middle" class="small muted">GCP Functions / Cloud Run</text>
+<path d="M740 435 V505 H547 V588 M1310 435 V505 H887 V588" class="dashed"/>
+<text x="910" y="760" text-anchor="middle" class="small muted">Infrastructure creates the platform; application pipelines deploy workload artifacts onto it</text>
+<rect x="45" y="835" width="1410" height="60" rx="13" fill="#203b50" stroke="#7398b4" stroke-width="1.4"/>
+<text x="750" y="872" text-anchor="middle" class="body">Shared controls: OIDC federation · least privilege · approvals · artifact provenance · state locking · monitoring · audit · rollback</text>
+</svg>

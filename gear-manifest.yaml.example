@@ -1,0 +1,21 @@
+# Organisation convention; not a GitHub-reserved filename.
+# Replace with the approved enterprise CMDB / GEAR schema. Do not invent asset IDs.
+asset:
+  gearAssetId: "PENDING-REGISTRATION"
+  name: "Example platform service"
+  businessDomain: "CHANGE-ME"
+  ownerTeam: "CHANGE-ME"
+  technicalOwner: "CHANGE-ME"
+  costCenter: "CHANGE-ME"
+  environment: "dev"
+  dataClassification: "internal"
+  dataResidency: "CONFIRM-WITH-DATA-OWNER"
+  criticality: "medium"
+  support:
+    serviceHours: "CHANGE-ME"
+    incidentQueue: "CHANGE-ME"
+  architecture:
+    repository: "CHANGE-ME"
+    adrDirectory: "docs/adr/"
+    deploymentModel: "CHANGE-ME"
+    recoveryRunbook: "docs/runbooks/CHANGE-ME.md"
