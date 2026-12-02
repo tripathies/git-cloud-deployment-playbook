@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": { "value": "centralindia" },
+    "environmentName": { "value": "cae-gha-runners-dev" },
+    "githubOwner": { "value": "tripathies" },
+    "githubAppId": { "value": "REPLACE_WITH_GITHUB_APP_ID" },
+    "githubAppInstallationId": { "value": "REPLACE_WITH_INSTALLATION_ID" },
+    "githubAppPrivateKey": { "value": "DO_NOT_COMMIT_A_REAL_KEY" },
+    "runnerImage": { "value": "ghcr.io/tripathies/aca-github-runner@sha256:REPLACE_WITH_PUBLISHED_DIGEST" },
+    "repositoryNames": { "value": [ "rahulsite" ] },
+    "runnerLabelPrefix": { "value": "aca" },
+    "maxExecutionsPerRepository": { "value": 1 },
+    "runnerCpu": { "value": 1 },
+    "runnerMemory": { "value": "2Gi" },
+    "logAnalyticsCustomerId": { "value": "" }
+  }
+}

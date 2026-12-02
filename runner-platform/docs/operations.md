@@ -31,7 +31,7 @@ export RUNNER_MAX_EXECUTIONS_PER_REPOSITORY="1"
 bash runner-platform/infra/deploy.sh
 \`\`\`
 
-The wrapper creates a temporary mode-0600 parameter file and removes it after deployment. Do not use shell tracing (set -x), paste keys into terminal history, or commit generated parameters. Start with only rahulsite.
+The wrapper creates a temporary mode-0600 parameter file and removes it after deployment. Do not use shell tracing (set -x), paste keys into terminal history, or commit generated parameters. Start with only rahulsite. The current script pins the GitHub owner to tripathies; review that value before reuse for another account.
 
 ## Lifecycle
 
