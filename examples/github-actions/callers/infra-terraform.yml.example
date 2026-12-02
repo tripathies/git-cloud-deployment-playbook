@@ -1,0 +1,23 @@
+name: "01 - Infrastructure caller example"
+
+on:
+  push:
+    branches: [main]
+    paths: ["infra/environments/dev/**", "infra/modules/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_master-template.yml
+    with:
+      deploy_type: terraform
+      working_dir: infra/environments/dev
+      environment: dev
+    secrets: inherit
+
+# Study example; do not enable until backend, variables, OIDC roles,
+# protected environments and plan/apply separation are configured.

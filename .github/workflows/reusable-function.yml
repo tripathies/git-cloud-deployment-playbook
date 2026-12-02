@@ -1,0 +1,75 @@
+name: Reusable Azure Function App deployment
+
+on:
+  workflow_call:
+    inputs:
+      working_dir:
+        required: true
+        type: string
+      environment:
+        required: true
+        type: string
+      azure_rg:
+        required: true
+        type: string
+      app_name:
+        required: true
+        type: string
+    secrets:
+      AZURE_CLIENT_ID:
+        required: true
+      AZURE_TENANT_ID:
+        required: true
+      AZURE_SUBSCRIPTION_ID:
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Package function source
+        env:
+          SOURCE_DIR: ${{ inputs.working_dir }}
+        run: |
+          test -f "$SOURCE_DIR/host.json" || { echo "host.json must be at the package root"; exit 1; }
+          cd "$SOURCE_DIR"
+          zip -r "$GITHUB_WORKSPACE/function-package.zip" . -x "local.settings.json" ".venv/*"
+      - name: Upload immutable function package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: function-${{ github.sha }}
+          path: function-package.zip
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Download function package
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: function-${{ github.sha }}
+      - name: Azure login
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy package
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+          RESOURCE_GROUP: ${{ inputs.azure_rg }}
+        run: az functionapp deployment source config-zip --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --src function-package.zip
+
+# Package layout and build requirements differ by language/runtime. Verify
+# Node/Python/.NET output, storage, identity, networking and trigger sync.

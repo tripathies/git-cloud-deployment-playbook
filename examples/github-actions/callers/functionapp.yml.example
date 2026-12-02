@@ -1,0 +1,21 @@
+name: "04 - Function App caller example"
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/doc-chunker-func/**"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_master-template.yml
+    with:
+      deploy_type: functionapp
+      working_dir: apps/doc-chunker-func
+      environment: production
+      azure_rg: rg-doc-processing-prod
+      app_name: func-doc-chunker-prod
+    secrets: inherit

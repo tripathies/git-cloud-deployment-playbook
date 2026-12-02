@@ -1,0 +1,21 @@
+name: "03 - Web App caller example"
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/portal-webapp/**"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_master-template.yml
+    with:
+      deploy_type: webapp
+      working_dir: apps/portal-webapp
+      environment: production
+      azure_rg: rg-portal-prod
+      app_name: webapp-portal-prod
+    secrets: inherit

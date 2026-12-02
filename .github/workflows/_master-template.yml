@@ -1,0 +1,116 @@
+name: Master reusable deployment dispatcher
+
+on:
+  workflow_call:
+    inputs:
+      deploy_type:
+        description: terraform | containerapp | webapp | functionapp
+        required: true
+        type: string
+      working_dir:
+        description: Terraform root or application source directory
+        required: true
+        type: string
+      environment:
+        description: GitHub Environment name
+        required: true
+        type: string
+      azure_rg:
+        description: Azure resource group for workload deployment
+        required: false
+        type: string
+        default: ""
+      app_name:
+        description: Web App, Function App or Container App name
+        required: false
+        type: string
+        default: ""
+      acr_name:
+        description: Azure Container Registry name for container workloads
+        required: false
+        type: string
+        default: ""
+    secrets:
+      AZURE_CLIENT_ID:
+        required: true
+      AZURE_TENANT_ID:
+        required: true
+      AZURE_SUBSCRIPTION_ID:
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  validate-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate deployment contract
+        env:
+          DEPLOY_TYPE: ${{ inputs.deploy_type }}
+          WORKING_DIR: ${{ inputs.working_dir }}
+          TARGET_ENV: ${{ inputs.environment }}
+          APP_NAME: ${{ inputs.app_name }}
+          RESOURCE_GROUP: ${{ inputs.azure_rg }}
+          ACR_NAME: ${{ inputs.acr_name }}
+        run: |
+          case "$DEPLOY_TYPE" in
+            terraform|containerapp|webapp|functionapp) ;;
+            *) echo "Unsupported deploy_type: $DEPLOY_TYPE"; exit 1 ;;
+          esac
+          test -n "$WORKING_DIR"
+          case "$TARGET_ENV" in dev|staging|production) ;; *) echo "Invalid environment"; exit 1 ;; esac
+          if [ "$DEPLOY_TYPE" != "terraform" ]; then
+            test -n "$APP_NAME"
+            test -n "$RESOURCE_GROUP"
+          fi
+          if [ "$DEPLOY_TYPE" = "containerapp" ]; then test -n "$ACR_NAME"; fi
+
+  terraform:
+    needs: validate-input
+    if: inputs.deploy_type == 'terraform'
+    uses: ./.github/workflows/reusable-terraform.yml
+    with:
+      working_dir: ${{ inputs.working_dir }}
+      environment: ${{ inputs.environment }}
+    secrets: inherit
+
+  containerapp:
+    needs: validate-input
+    if: inputs.deploy_type == 'containerapp'
+    uses: ./.github/workflows/reusable-containerapp.yml
+    with:
+      working_dir: ${{ inputs.working_dir }}
+      environment: ${{ inputs.environment }}
+      azure_rg: ${{ inputs.azure_rg }}
+      app_name: ${{ inputs.app_name }}
+      acr_name: ${{ inputs.acr_name }}
+    secrets: inherit
+
+  webapp:
+    needs: validate-input
+    if: inputs.deploy_type == 'webapp'
+    uses: ./.github/workflows/reusable-webapp.yml
+    with:
+      working_dir: ${{ inputs.working_dir }}
+      environment: ${{ inputs.environment }}
+      azure_rg: ${{ inputs.azure_rg }}
+      app_name: ${{ inputs.app_name }}
+    secrets: inherit
+
+  functionapp:
+    needs: validate-input
+    if: inputs.deploy_type == 'functionapp'
+    uses: ./.github/workflows/reusable-function.yml
+    with:
+      working_dir: ${{ inputs.working_dir }}
+      environment: ${{ inputs.environment }}
+      azure_rg: ${{ inputs.azure_rg }}
+      app_name: ${{ inputs.app_name }}
+    secrets: inherit
+
+# Callable only; no push or pull_request trigger. Prefer explicit named secret
+# mapping. "inherit" is shown for the study pattern and may pass more secrets
+# than a workload needs. Configure environments, OIDC and cloud RBAC separately.

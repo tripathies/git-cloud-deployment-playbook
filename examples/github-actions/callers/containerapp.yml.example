@@ -1,0 +1,22 @@
+name: "02 - Container App caller example"
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/mcp-rag-server/**"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/_master-template.yml
+    with:
+      deploy_type: containerapp
+      working_dir: apps/mcp-rag-server
+      environment: production
+      azure_rg: rg-platform-prod
+      app_name: ca-mcp-rag-prod
+      acr_name: acrpipelineprod
+    secrets: inherit
