@@ -1,0 +1,15 @@
+# Replace @YOUR-ORG/* with real teams. Ensure each team can access this repo.
+# CODEOWNERS routes reviews; a ruleset must require code-owner approval.
+* @YOUR-ORG/application-engineering
+/.github/ @YOUR-ORG/platform-engineering @YOUR-ORG/security-engineering
+/CODEOWNERS @YOUR-ORG/platform-engineering @YOUR-ORG/security-engineering
+/infra/modules/networking/ @YOUR-ORG/cloud-networking @YOUR-ORG/platform-architecture
+/infra/modules/identity/ @YOUR-ORG/identity-security @YOUR-ORG/platform-architecture
+/infra/environments/prod/ @YOUR-ORG/platform-architecture @YOUR-ORG/cloud-operations
+/infra/bootstrap/ @YOUR-ORG/cloud-operations @YOUR-ORG/security-engineering
+/app/web/ @YOUR-ORG/web-platform
+/app/functions/ @YOUR-ORG/integration-platform
+/app/containers/ @YOUR-ORG/container-platform
+/policies/ @YOUR-ORG/security-engineering
+/docs/architecture/ @YOUR-ORG/enterprise-architecture
+/docs/adr/ @YOUR-ORG/enterprise-architecture
