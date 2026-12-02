@@ -30,17 +30,9 @@ on:
         required: false
         type: string
         default: ""
-    secrets:
-      AZURE_CLIENT_ID:
-        required: true
-      AZURE_TENANT_ID:
-        required: true
-      AZURE_SUBSCRIPTION_ID:
-        required: true
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   validate-input:
@@ -71,15 +63,20 @@ jobs:
   terraform:
     needs: validate-input
     if: inputs.deploy_type == 'terraform'
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/reusable-terraform.yml
     with:
       working_dir: ${{ inputs.working_dir }}
       environment: ${{ inputs.environment }}
-    secrets: inherit
 
   containerapp:
     needs: validate-input
     if: inputs.deploy_type == 'containerapp'
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/reusable-containerapp.yml
     with:
       working_dir: ${{ inputs.working_dir }}
@@ -87,29 +84,32 @@ jobs:
       azure_rg: ${{ inputs.azure_rg }}
       app_name: ${{ inputs.app_name }}
       acr_name: ${{ inputs.acr_name }}
-    secrets: inherit
 
   webapp:
     needs: validate-input
     if: inputs.deploy_type == 'webapp'
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/reusable-webapp.yml
     with:
       working_dir: ${{ inputs.working_dir }}
       environment: ${{ inputs.environment }}
       azure_rg: ${{ inputs.azure_rg }}
       app_name: ${{ inputs.app_name }}
-    secrets: inherit
 
   functionapp:
     needs: validate-input
     if: inputs.deploy_type == 'functionapp'
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/reusable-function.yml
     with:
       working_dir: ${{ inputs.working_dir }}
       environment: ${{ inputs.environment }}
       azure_rg: ${{ inputs.azure_rg }}
       app_name: ${{ inputs.app_name }}
-    secrets: inherit
 
 # Callable only; no push or pull_request trigger. Prefer explicit named secret
 # mapping. "inherit" is shown for the study pattern and may pass more secrets
