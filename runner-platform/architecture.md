@@ -1,119 +1,65 @@
-# Shared runner architecture and trust boundaries
+# Architecture and design decisions
 
-## Current account model
+## Objective
 
-The owner tripathies is a personal GitHub account. Use repository-level runners, not organization-level runner groups. Current private repositories eligible for opt-in are Stock, Cloudedrivepro, rahulsite, tripathies and infrastructure-deployments. Public repositories remain on GitHub-hosted runners only.
+Provide on-demand, disposable Linux GitHub Actions runners for trusted deployment jobs across the private repositories in the tripathies personal account, with minimum always-on Azure cost.
 
-## Architecture
+## End-to-end flow
 
-\`\`\`mermaid
-flowchart TB
-  subgraph GH["GitHub personal account: tripathies"]
-    R1["Private: rahulsite"]
-    R2["Private: Stock"]
-    R3["Private: Cloudedrivepro"]
-    R4["Private: tripathies"]
-    R5["Private: infrastructure-deployments"]
-    PUB["Public repositories"]
-    APP["GitHub App installed on selected private repos"]
-  end
-  subgraph ACA["One Azure Container Apps Consumption environment"]
-    K1["KEDA + Event Job: rahulsite"]
-    K2["KEDA + Event Job: Stock"]
-    K3["KEDA + Event Job: Cloudedrivepro"]
-    K4["KEDA + Event Job: tripathies"]
-    K5["KEDA + Event Job: infrastructure-deployments"]
-    IMG["Pinned public GHCR runner image"]
-  end
-  subgraph AZ["Azure deployment targets"]
-    OIDC["GitHub OIDC → Entra identity"]
-    TF["Terraform / Azure infrastructure"]
-    W["Container Apps / Web Apps / Functions"]
-    AKS["AKS / Kubernetes"]
-  end
-  R1 --> K1
-  R2 --> K2
-  R3 --> K3
-  R4 --> K4
-  R5 --> K5
-  APP --> K1
-  APP --> K2
-  APP --> K3
-  APP --> K4
-  APP --> K5
-  IMG --> K1
-  IMG --> K2
-  IMG --> K3
-  IMG --> K4
-  IMG --> K5
-  PUB -->|GitHub-hosted runners only| PUB
-  K1 --> OIDC
-  K2 --> OIDC
-  K3 --> OIDC
-  K4 --> OIDC
-  K5 --> OIDC
-  OIDC --> TF
-  OIDC --> W
-  OIDC --> AKS
-\`\`\`
+1. A trusted deployment workflow in a private repository queues a job with the aca-azure-deploy runner label.
+2. KEDA's GitHub runner scaler queries only that repository using GitHub App authentication.
+3. When a matching job is queued, KEDA starts an Azure Container Apps Event Job execution.
+4. The runner container uses its user-assigned managed identity to read the GitHub App PEM from Key Vault.
+5. Bootstrap creates a short-lived GitHub App JWT, exchanges it for an installation token and requests a short-lived repository runner registration token.
+6. The runner registers against its fixed repository URL with --ephemeral, accepts one job and exits.
+7. The deployment workflow independently requests a GitHub OIDC token and exchanges it with Microsoft Entra for short-lived Azure credentials.
+8. Azure RBAC and, where applicable, Kubernetes RBAC restrict the deployment.
+9. The ephemeral runner is deregistered and the Container Apps execution ends.
 
-## Why one event job per repository
+## Two separate trust flows
 
-KEDA's GitHub runner scaler supports a list of repositories, but a single runner process still needs to know which repository it must register against. A multi-repository job therefore needs an additional broker to identify the queued repository and pass it safely to the runner. That adds another service, credential boundary, queue race and failure mode.
+KEDA uses the GitHub App key to inspect queued jobs. The container uses the same GitHub App key to obtain a repository registration token. Both references should resolve from the same Key Vault secret. The private key is never stored in the repository, image, workflow or command-line argument.
 
-For five private repositories, use five small event jobs in one shared environment. Each job has one repository in its KEDA metadata, a unique label (aca-rahulsite, aca-stock, etc.), and the same immutable runner image. This is simpler and safer than building a dispatcher.
+The deployment job's GitHub OIDC token is exchanged through a federated credential. The Azure deployment identity is separate from the Container Apps bootstrap identity. The bootstrap identity reads the runner key; it does not receive subscription Contributor.
 
-## Build and deploy separation
+## Build and deploy split
 
-Azure Container Apps jobs do not support Docker-in-Docker. Keep Docker build, image scanning and ACR push on GitHub-hosted runners. Publish an immutable image digest. Use the ACA runner only to deploy that digest or deploy packages.
-
-| Workload | Runner |
-|---|---|
-| PR checks, tests, scans | GitHub-hosted |
-| Docker build and push | GitHub-hosted |
-| Terraform plan/apply | ACA when Azure/private access justifies it |
-| Deploy existing image to ACA/Web App | ACA |
-| Function package deployment | ACA where required |
-| Private AKS deployment | ACA with VNet integration when required |
-
-## Identities
-
-| Principal | Purpose | Access |
+| Stage | Runner | Reason |
 |---|---|---|
-| GitHub App | KEDA queue polling and runner registration | Installed only on selected private repos; Actions read, Administration read/write, Metadata read |
-| ACA runner job | Executes one GitHub job | GitHub App key only; no broad Azure identity |
-| GitHub OIDC deployment identity | Workflow authentication to Azure | Separate per repository and environment; least-privilege RBAC |
-| Workload managed identity | Application runtime access | Only application dependencies |
+| Pull-request validation | GitHub-hosted | Safe default for untrusted code |
+| Unit tests, lint, SAST, dependency scan | GitHub-hosted | No Azure network needed |
+| Docker build, SBOM, image scan, ACR push | GitHub-hosted | ACA Jobs do not support Docker-in-Docker |
+| Terraform plan/apply | ACA where Azure/private-state access requires it | Azure identity and possible private network |
+| Deploy an existing image digest | ACA | No local Docker daemon needed |
+| Function package deployment | ACA where useful | Azure OIDC and target reachability |
+| Private AKS deployment | ACA with VNet access | Private cluster API reachability |
 
-The GitHub App and Azure deployment identity are separate principals and separate trust flows. The GitHub App private key is stored as an ACA job secret in the cost-first pilot. A Key Vault-backed secret flow can be added later if governance requires it, but adds service and possible networking costs.
+Build once and deploy by immutable digest, not mutable latest tags.
 
-## Scale policy
+## Network design
 
-- Event trigger, min executions 0.
-- Max executions 1 per repo during pilot.
-- Parallelism 1; completion count 1.
-- Retry limit 0.
-- Polling interval 30 seconds.
-- Replica timeout 3,600 seconds initially.
-- Ephemeral runner accepts one job and exits.
-- Increase concurrency only after queue latency, GitHub API rate limits, Azure quotas and costs have been measured.
+### Cost-first pilot
 
-Five jobs at max one each permit up to five concurrent runner containers. A per-job limit is not a platform-wide limit.
+- Consumption Container Apps Environment.
+- No customer-managed VNet unless private target access is required.
+- Outbound HTTPS to GitHub and required download endpoints.
+- Reuse an approved Log Analytics workspace where practical.
+- Do not add NAT Gateway, Azure Firewall, private endpoints or private DNS zones solely for the pilot.
 
-## Cost posture
+### Private-network phase
 
-Omit a permanent VM, dedicated runner ACR, Key Vault, private endpoint, NAT Gateway, VNet and Log Analytics workspace in the initial cost pilot. Use public GHCR and the Container Apps job secret. Set appLogsConfiguration destination to none for the pilot. For production, use an existing capped Log Analytics workspace and introduce private networking only when an actual workload requires it.
+If private AKS, private state or private application endpoints are required:
+- Use a dedicated delegated subnet for the Container Apps Environment.
+- Add only necessary private endpoints and private DNS zones.
+- Plan outbound internet egress explicitly. A private endpoint does not provide outbound internet access for GitHub.
+- Price NAT Gateway / Azure Firewall before deployment; these can cost more than runner compute.
+- Keep the runner subnet separate from application subnets.
+- Test DNS, GitHub HTTPS, Key Vault and target connectivity from a real job.
 
-Azure Container Apps free grants are shared across the subscription. They are not per job or repository. Jobs are billed at active rates while executing. Supporting services can still incur charges.
+## Personal account constraint
 
-## Security rules
+tripathies is a personal GitHub account. Use four repository-scoped jobs. Organization runner groups and a shared organization runner pool require repositories to be owned by a GitHub Organization. Repository migration is a governance decision, not a prerequisite.
 
-- Private repositories only; public repos stay hosted.
-- Never run fork PR code on this self-hosted runner.
-- Use unique repo labels and protected Environments.
-- Do not mount Docker sockets or use privileged containers.
-- Do not grant a broad Azure managed identity to the runner.
-- Use OIDC only in the deployment job.
-- Pin the runner image by digest and tool versions.
-- Rotate the GitHub App key.
-- Use least-privilege Azure RBAC and namespace-scoped AKS permissions.
+## Non-goals
+
+No always-on runner VM, no Kubernetes cluster to host runners, no public-repository execution, no Docker-in-Docker, no broad personal access token, and no single privileged identity for all tasks.

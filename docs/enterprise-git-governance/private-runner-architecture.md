@@ -53,3 +53,11 @@ GitHub's --ephemeral registration assigns one job to a runner. Azure Container A
 ## References
 - [Microsoft Learn: CI/CD runners with Azure Container Apps Jobs](https://learn.microsoft.com/en-us/azure/container-apps/tutorial-ci-cd-runners-jobs)
 - [GitHub: Ephemeral self-hosted runners](https://docs.github.com/en/actions/reference/runners/self-hosted-runners)
+
+
+## Cost-first implementation
+
+The detailed implementation is maintained in [runner-platform](../../runner-platform/README.md). The current connected account inventory contains four private repositories and twelve public repositories. Only the private repositories are allowlisted. Because this is a personal GitHub account, use one repository-scoped Container Apps Event Job per private repository; do not configure an organization-wide runner group unless the repositories are intentionally migrated to a GitHub Organization.
+
+The runner platform uses GitHub App authentication for KEDA queue detection and runner registration, Key Vault for the App PEM, a bootstrap user-assigned managed identity, and a separate GitHub OIDC identity for each deployment boundary. Start with the rahulsite pilot and scale out only after cost and security acceptance.
+

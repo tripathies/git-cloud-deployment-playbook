@@ -19,6 +19,22 @@ The playbook documents the full route from a developer workstation to Azure:
 
 The starter Terraform roots in `infra/environments/dev` and `infra/environments/prod` provision a Resource Group and ACR. They are deliberately not complete landing zones. The reusable AKS release workflow and manual entry point are `.github/workflows/reusable-aks.yml` and `.github/workflows/aks-release.yml`. The custom-container Web App path is in `.github/workflows/reusable-webapp-container.yml` and `.github/workflows/webapp-container-release.yml`.
 
+## Azure Container Apps ephemeral runner platform
+
+The cost-first implementation blueprint covers all currently private repositories under the personal GitHub account, with one repository-scoped ACA Event Job per repository. Public repositories remain on GitHub-hosted runners.
+
+- [Runner platform overview](runner-platform/README.md)
+- [Architecture and trust flows](runner-platform/architecture.md)
+- [Repository scope and allowlist](runner-platform/repository-scope.md)
+- [Security baseline](runner-platform/security.md)
+- [KEDA orchestration](runner-platform/orchestration.md)
+- [Cost controls](runner-platform/cost-controls.md)
+- [Operations runbook](runner-platform/operations-runbook.md)
+
+![Azure Container Apps ephemeral runner platform](runner-platform/diagrams/aca-runner-platform.svg)
+
+The pilot starts with rahulsite only. Four repository-specific jobs are planned because this account is personal rather than a GitHub Organization. Keep image builds on GitHub-hosted runners: Azure Container Apps Jobs do not support Docker-in-Docker.
+
 ## Enterprise operating model
 
 ![Enterprise Git operating model](diagrams/enterprise-git-operating-model.svg)

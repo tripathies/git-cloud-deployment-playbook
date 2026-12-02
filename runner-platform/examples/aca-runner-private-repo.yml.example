@@ -1,0 +1,31 @@
+name: ACA ephemeral runner - protected deployment example
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Copy into an allowlisted PRIVATE repository only.
+    # Never activate this workflow in the public playbook repository.
+    runs-on: [self-hosted, linux, x64, aca-azure-deploy]
+    environment: runner-dev
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Verify runner
+        run: |
+          set -euo pipefail
+          uname -a
+          git --version
+          echo "Runner pilot completed; add Azure OIDC only after the federated identity and RBAC are verified."
+
+# Never route pull_request or fork-originated code to the self-hosted runner.
+# Tests, scans, Docker builds and image pushes remain on GitHub-hosted runners.
+# Each private repository has its own ACA Job and fixed repository registration URL.
