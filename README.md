@@ -6,7 +6,7 @@ A practical study and interview playbook for an organisation-ready Git operating
 
 > **Learning first. Production only after configuration.** Examples are templates. Replace team handles, cloud identities, environment values, paths, policies and deployment targets before running them.
 
-## Shared ephemeral GitHub runner platform\n\nA cost-first Azure Container Apps runner platform is documented and templated under [runner-platform/](runner-platform/README.md). It targets all five currently private `tripathies` repositories with one shared Consumption environment and one event-driven job per repository. Public repositories remain on GitHub-hosted runners. The pilot starts with `rahulsite` only.\n\n## Developer-to-Azure deployment path
+## Developer-to-Azure deployment path
 
 The playbook documents the full route from a developer workstation to Azure:
 
@@ -73,7 +73,9 @@ enterprise-platform/
 ├── infra/
 │   ├── bootstrap/                  # State and identity bootstrap
 │   ├── modules/                    # Reusable IaC modules
-│   └── environments/\n│       ├── dev/                    # Resource Group + ACR starter root\n│       └── prod/                   # Production-shaped Resource Group + ACR root
+│   └── environments/
+│       ├── dev/                    # Resource Group + ACR starter root
+│       └── prod/                   # Production-shaped Resource Group + ACR root
 ├── apps/
 │   ├── mcp-rag-server/             # Container workload example
 │   ├── portal-webapp/              # Web App example
