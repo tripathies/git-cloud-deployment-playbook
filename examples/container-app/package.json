@@ -1,0 +1,13 @@
+{
+  "name": "git-cloud-deployment-sample",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal HTTP container used by the AKS and ACR deployment examples",
+  "scripts": {
+    "start": "node app.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

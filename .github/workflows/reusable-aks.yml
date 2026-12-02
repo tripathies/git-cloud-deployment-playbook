@@ -1,0 +1,167 @@
+name: Reusable AKS image and manifest deployment
+
+on:
+  workflow_call:
+    inputs:
+      working_dir:
+        description: Directory containing Dockerfile and application source
+        required: true
+        type: string
+      environment:
+        description: Protected GitHub Environment, aks-dev or aks-prod
+        required: true
+        type: string
+      manifest_path:
+        description: Directory containing namespace.yaml, service.yaml and deployment.yaml
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aks-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    name: Build and push immutable image
+    runs-on: ubuntu-latest
+    environment: container-build
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Azure login with ACR build identity
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_ACR_BUILD_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Validate image configuration
+        env:
+          REGISTRY: ${{ vars.ACR_LOGIN_SERVER }}
+          IMAGE_NAME: ${{ vars.ACR_IMAGE_NAME }}
+          SOURCE_DIR: ${{ inputs.working_dir }}
+        run: |
+          set -euo pipefail
+          test -n "$REGISTRY"
+          test -n "$IMAGE_NAME"
+          test -f "$SOURCE_DIR/Dockerfile"
+
+      - name: Sign in to ACR
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+        run: az acr login --name "$ACR_NAME"
+
+      - name: Build, push and capture digest
+        env:
+          REGISTRY: ${{ vars.ACR_LOGIN_SERVER }}
+          IMAGE_NAME: ${{ vars.ACR_IMAGE_NAME }}
+          IMAGE_TAG: ${{ github.sha }}
+          SOURCE_DIR: ${{ inputs.working_dir }}
+        run: |
+          set -euo pipefail
+          IMAGE="$REGISTRY/$IMAGE_NAME:$IMAGE_TAG"
+          docker build --pull --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$IMAGE" "$SOURCE_DIR"
+          docker push "$IMAGE"
+          docker image inspect --format='{{index .RepoDigests 0}}' "$IMAGE" > image-digest.txt
+          grep -Eq '@sha256:[0-9a-f]{64}$' image-digest.txt
+          cat image-digest.txt
+
+      - name: Upload immutable image digest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: aks-image-digest-${{ github.sha }}
+          path: image-digest.txt
+          retention-days: 30
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy approved digest to AKS
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout manifests
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Download image digest
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: aks-image-digest-${{ github.sha }}
+
+      - name: Azure login with AKS deployment identity
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ vars.AZURE_AKS_DEPLOY_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install kubectl and kubelogin
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          az aks install-cli \
+            --install-location "$RUNNER_TEMP/bin/kubectl" \
+            --kubelogin-install-location "$RUNNER_TEMP/bin/kubelogin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Get non-admin AKS context
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+        run: |
+          set -euo pipefail
+          : "${RESOURCE_GROUP:?Missing AZURE_RESOURCE_GROUP in target Environment}"
+          : "${CLUSTER_NAME:?Missing AKS_CLUSTER_NAME in target Environment}"
+          az aks get-credentials --resource-group "$RESOURCE_GROUP" --name "$CLUSTER_NAME" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+          kubectl version --client
+
+      - name: Apply namespace, service and deployment
+        env:
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+          TARGET_NAMESPACE: ${{ vars.AKS_NAMESPACE }}
+          DEPLOYMENT_NAME: ${{ vars.AKS_DEPLOYMENT_NAME }}
+          CONTAINER_NAME: ${{ vars.AKS_CONTAINER_NAME }}
+        run: |
+          set -euo pipefail
+          IMAGE_DIGEST="$(cat image-digest.txt)"
+          grep -Eq '^[^[:space:]]+@sha256:[0-9a-f]{64}$' <<< "$IMAGE_DIGEST"
+          : "${TARGET_NAMESPACE:?Missing AKS_NAMESPACE in target Environment}"
+          : "${DEPLOYMENT_NAME:?Missing AKS_DEPLOYMENT_NAME in target Environment}"
+          : "${CONTAINER_NAME:?Missing AKS_CONTAINER_NAME in target Environment}"
+          [[ "$TARGET_NAMESPACE" =~ ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$ ]]
+          test -f "$MANIFEST_PATH/namespace.yaml"
+          test -f "$MANIFEST_PATH/service.yaml"
+          test -f "$MANIFEST_PATH/deployment.yaml"
+
+          sed "s|__NAMESPACE__|$TARGET_NAMESPACE|g" "$MANIFEST_PATH/namespace.yaml" | kubectl apply -f -
+          sed "s|__NAMESPACE__|$TARGET_NAMESPACE|g" "$MANIFEST_PATH/service.yaml" | kubectl apply -f -
+          sed \
+            -e "s|__NAMESPACE__|$TARGET_NAMESPACE|g" \
+            -e "s|__DEPLOYMENT_NAME__|$DEPLOYMENT_NAME|g" \
+            -e "s|__CONTAINER_NAME__|$CONTAINER_NAME|g" \
+            -e "s|__IMAGE__|$IMAGE_DIGEST|g" \
+            "$MANIFEST_PATH/deployment.yaml" | kubectl apply -f -
+
+          kubectl rollout status "deployment/$DEPLOYMENT_NAME" --namespace "$TARGET_NAMESPACE" --timeout=240s
+          kubectl get pods --namespace "$TARGET_NAMESPACE" -o wide
+          kubectl get service --namespace "$TARGET_NAMESPACE"
+
+# Required: container-build Environment has an OIDC identity with ACR push.
+# Target Environment has an OIDC identity with AKS Cluster User and namespace-
+# scoped Azure Kubernetes Service RBAC Writer (or approved native RoleBinding).
+# AKS kubelet identity has ACR pull. Never use --admin credentials.
+# A private AKS API requires a VNet-connected runner. Adapt manifests for ingress,
+# secrets, policy, telemetry and production readiness.

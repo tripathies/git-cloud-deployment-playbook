@@ -1,0 +1,32 @@
+name: AKS application release
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target protected GitHub Environment
+        type: choice
+        required: true
+        options: [aks-dev, aks-prod]
+  push:
+    branches: [main]
+    paths:
+      - "examples/container-app/**"
+      - "examples/kubernetes/**"
+      - ".github/workflows/reusable-aks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/reusable-aks.yml
+    with:
+      working_dir: examples/container-app
+      environment: ${{ inputs.environment || 'aks-dev' }}
+      manifest_path: examples/kubernetes/base
+
+# Copy to .github/workflows/aks.yml and validate trigger conditions.
+# The reusable workflow reads target resource / cluster / namespace settings
+# from its selected GitHub Environment and ACR settings from container-build.
+# See docs/deployment/github-to-azure-oidc.md and docs/deployment/aks-runbook.md.

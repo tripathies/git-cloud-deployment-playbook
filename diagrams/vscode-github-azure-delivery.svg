@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="820" viewBox="0 0 1500 820" role="img" aria-labelledby="title desc">
+  <title id="title">VS Code to GitHub to Azure delivery</title>
+  <desc id="desc">Developer workstation pushes a branch to GitHub, pull request checks and approval gate run GitHub Actions, OIDC authenticates to Entra, then infrastructure and application streams deploy to Azure workload targets.</desc>
+  <defs>
+    <style>
+      .bg{fill:#0b1220}.panel{fill:#121e31;stroke:#38506d;stroke-width:2}.box{fill:#172940;stroke:#5d7da3;stroke-width:2}.azure{fill:#123047;stroke:#39a9db;stroke-width:2}.green{fill:#123329;stroke:#39b989;stroke-width:2}.amber{fill:#392a16;stroke:#d9a441;stroke-width:2}.w{fill:#f5f7fb;font-family:Arial,sans-serif}.m{fill:#bdc9d8;font-family:Arial,sans-serif}.h{font-size:26px;font-weight:700}.t{font-size:20px;font-weight:700}.s{font-size:16px}.a{stroke:#9db4cf;stroke-width:4;fill:none;marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#9db4cf"/></marker>
+  </defs>
+  <rect class="bg" width="1500" height="820"/>
+  <text class="w h" x="60" y="55">VS Code → GitHub → Azure: enterprise delivery path</text>
+  <text class="m s" x="60" y="84">Workstation sign-in and Azure workload identity are two different security connections</text>
+
+  <rect class="panel" x="50" y="120" width="310" height="210" rx="16"/>
+  <text class="w t" x="80" y="160">1 · Developer workstation</text>
+  <rect class="box" x="80" y="185" width="250" height="55" rx="10"/>
+  <text class="w t" x="205" y="220" text-anchor="middle">VS Code + Git</text>
+  <text class="m s" x="80" y="275">GitHub sign-in · clone</text>
+  <text class="m s" x="80" y="302">branch · edit · test · push</text>
+
+  <rect class="panel" x="410" y="120" width="310" height="210" rx="16"/>
+  <text class="w t" x="440" y="160">2 · GitHub repository</text>
+  <rect class="box" x="440" y="185" width="250" height="55" rx="10"/>
+  <text class="w t" x="565" y="220" text-anchor="middle">Branch + Pull Request</text>
+  <text class="m s" x="440" y="275">CI checks · CODEOWNERS</text>
+  <text class="m s" x="440" y="302">reviews · rulesets · merge</text>
+
+  <rect class="panel" x="770" y="120" width="310" height="210" rx="16"/>
+  <text class="w t" x="800" y="160">3 · GitHub Actions</text>
+  <rect class="green" x="800" y="185" width="250" height="55" rx="10"/>
+  <text class="w t" x="925" y="220" text-anchor="middle">CI / CD workflows</text>
+  <text class="m s" x="800" y="275">test · scan · build</text>
+  <text class="m s" x="800" y="302">artifact / image digest</text>
+
+  <rect class="azure" x="1130" y="120" width="320" height="210" rx="16"/>
+  <text class="w t" x="1160" y="160">4 · Microsoft Entra</text>
+  <rect class="green" x="1160" y="185" width="260" height="55" rx="10"/>
+  <text class="w t" x="1290" y="220" text-anchor="middle">OIDC federation</text>
+  <text class="m s" x="1160" y="275">managed identity</text>
+  <text class="m s" x="1160" y="302">Azure RBAC + AKS RBAC</text>
+
+  <path class="a" d="M360 225 H405"/>
+  <path class="a" d="M720 225 H765"/>
+  <path class="a" d="M1080 225 H1125"/>
+
+  <rect class="panel" x="50" y="390" width="1400" height="370" rx="18"/>
+  <text class="w h" x="85" y="435">5 · Two independent delivery streams</text>
+
+  <rect class="amber" x="90" y="485" width="280" height="110" rx="12"/>
+  <text class="w t" x="230" y="525" text-anchor="middle">Infrastructure / IaC</text>
+  <text class="m s" x="230" y="558" text-anchor="middle">Terraform fmt · validate · plan</text>
+  <text class="m s" x="230" y="580" text-anchor="middle">review · protected apply</text>
+
+  <rect class="green" x="90" y="625" width="280" height="100" rx="12"/>
+  <text class="w t" x="230" y="665" text-anchor="middle">Application build</text>
+  <text class="m s" x="230" y="697" text-anchor="middle">test · scan · package / image</text>
+
+  <rect class="azure" x="465" y="485" width="270" height="110" rx="12"/>
+  <text class="w t" x="600" y="525" text-anchor="middle">Azure foundation</text>
+  <text class="m s" x="600" y="558" text-anchor="middle">Resource Group · ACR</text>
+  <text class="m s" x="600" y="580" text-anchor="middle">network · identity · state</text>
+
+  <rect class="azure" x="465" y="625" width="270" height="100" rx="12"/>
+  <text class="w t" x="600" y="665" text-anchor="middle">Immutable artifact</text>
+  <text class="m s" x="600" y="697" text-anchor="middle">zip package / ACR image digest</text>
+
+  <path class="a" d="M370 540 H460"/>
+  <path class="a" d="M370 675 H460"/>
+  <path class="a" d="M735 675 H790"/>
+
+  <rect class="panel" x="790" y="470" width="610" height="270" rx="14"/>
+  <text class="w t" x="825" y="510">Azure workload destinations</text>
+  <rect class="box" x="825" y="540" width="250" height="70" rx="10"/>
+  <text class="w t" x="950" y="570" text-anchor="middle">Container Apps</text>
+  <text class="m s" x="950" y="592" text-anchor="middle">revision + traffic</text>
+  <rect class="box" x="1105" y="540" width="250" height="70" rx="10"/>
+  <text class="w t" x="1230" y="570" text-anchor="middle">App Service</text>
+  <text class="m s" x="1230" y="592" text-anchor="middle">Web App / slot swap</text>
+  <rect class="box" x="825" y="630" width="250" height="70" rx="10"/>
+  <text class="w t" x="950" y="660" text-anchor="middle">Functions</text>
+  <text class="m s" x="950" y="682" text-anchor="middle">package / trigger sync</text>
+  <rect class="box" x="1105" y="630" width="250" height="70" rx="10"/>
+  <text class="w t" x="1230" y="660" text-anchor="middle">AKS</text>
+  <text class="m s" x="1230" y="682" text-anchor="middle">kubelogin + manifests</text>
+  <text class="m s" x="825" y="725">Protected approvals · health checks · rollout verification · rollback evidence</text>
+</svg>
