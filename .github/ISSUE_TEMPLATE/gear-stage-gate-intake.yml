@@ -1,7 +1,6 @@
 name: GEAR Stage-Gate / Architecture Intake
 description: Capture business demand, reuse assessment, design risk and build-vs-buy before implementation.
 title: "[GEAR Intake]: "
-labels: ["gear-intake", "architecture-review"]
 body:
   - type: markdown
     attributes:

@@ -53,7 +53,7 @@ jobs:
             *) echo "Unsupported deploy_type: $DEPLOY_TYPE"; exit 1 ;;
           esac
           test -n "$WORKING_DIR"
-          case "$TARGET_ENV" in dev|staging|production) ;; *) echo "Invalid environment"; exit 1 ;; esac
+          case "$TARGET_ENV" in dev|staging|prod|production) ;; *) echo "Invalid environment"; exit 1 ;; esac
           if [ "$DEPLOY_TYPE" != "terraform" ]; then
             test -n "$APP_NAME"
             test -n "$RESOURCE_GROUP"
