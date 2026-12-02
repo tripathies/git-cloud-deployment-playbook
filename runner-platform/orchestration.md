@@ -2,12 +2,14 @@
 
 ## One job per private repository
 
-| ACA Job | owner | runnerScope | repos | Runner URL |
-|---|---|---|---|---|
-| aca-gha-rahulsite | tripathies | repo | rahulsite | https://github.com/tripathies/rahulsite |
-| aca-gha-stock | tripathies | repo | Stock | https://github.com/tripathies/Stock |
-| aca-gha-cloudedrivepro | tripathies | repo | Cloudedrivepro | https://github.com/tripathies/Cloudedrivepro |
-| aca-gha-infra-deployments | tripathies | repo | infrastructure-deployments | https://github.com/tripathies/infrastructure-deployments |
+| ACA Job | Repository | KEDA scope | Runner label |
+|---|---|---|---|
+| gha-rahulsite | tripathies/rahulsite | repo | aca-rahulsite |
+| gha-stock | tripathies/Stock | repo | aca-stock |
+| gha-cloudedrivepro | tripathies/Cloudedrivepro | repo | aca-cloudedrivepro |
+| gha-infrastructure-deployments | tripathies/infrastructure-deployments | repo | aca-infrastructure-deployments |
+
+Each KEDA scaler queries one repository only. A multi-repository scaler without a dispatch mechanism cannot safely tell a fixed runner bootstrap which repository URL to register against. One job per repository avoids a separate always-on broker.
 
 ## Initial settings
 
@@ -15,7 +17,7 @@
 |---|---:|
 | Trigger | Event |
 | Scale rule | github-runner |
-| Polling interval | 60 seconds |
+| Polling interval | 30 seconds |
 | Minimum executions | 0 |
 | Maximum executions | 1 per repo job |
 | Target queue length | 1 |
@@ -24,39 +26,37 @@
 | Completion count | 1 |
 | Parallelism | 1 |
 | Retry limit | 0 |
-| Replica timeout | 3600 seconds |
-| Runner label | aca-azure-deploy |
+| Replica timeout | 3,600 seconds |
 | Runner scope | repo |
+| Runner | --ephemeral; one job |
+
+Four jobs with maxExecutions=1 permit up to four concurrent executions across the account. This is not a global account-wide limit. If strict global serialization is required, introduce an external lock with lease expiry and crash recovery; do not assume GitHub concurrency groups provide a cross-repository mutex.
 
 ## KEDA scaler metadata
 
+Each job uses:
 - githubAPIURL=https://api.github.com
 - owner=tripathies
 - runnerScope=repo
-- repos=<one repository name>
-- labels=aca-azure-deploy
+- repos=<one exact repository name>
+- labels=<one unique runner label>
 - targetWorkflowQueueLength=1
 - enableEtags=true
 - applicationID=<GitHub App ID>
 - installationID=<GitHub App installation ID>
 
-Authentication maps appKey to the Container Apps secret containing the Key Vault reference. The runner container receives the same secret through a secret-reference environment variable.
+Authentication maps appKey to the Container Apps secret named github-app-private-key. The runner container receives the same secret through a secret-reference environment variable. The private key is never part of the image.
 
 ## Lifecycle
 
-1. A trusted workflow queues a job with labels self-hosted, linux, x64 and aca-azure-deploy.
-2. KEDA queries only that repository's queue using GitHub App auth.
-3. A matching queued job triggers one ACA execution.
-4. The container retrieves the GitHub App PEM using its UAMI.
-5. Bootstrap generates an installation token and runner registration token.
-6. Runner registers with --ephemeral and accepts one job.
-7. GitHub deregisters the runner after the job.
-8. ACA execution completes; no persistent workspace remains.
-
-## Concurrency boundary
-
-Each of the four jobs has maxExecutions=1. The platform can therefore run up to four deployments concurrently, one per repository. This is not a global account-wide concurrency limit. Start with only rahulsite. When enabling all four, decide whether four simultaneous deployments are acceptable. If strict global serialization is required, add an Azure Storage lease or external lock with expiry and crash recovery. GitHub concurrency groups are repository-scoped, not a cross-repository mutex.
+1. A trusted workflow queues with labels self-hosted, linux, x64 and its repository-specific label.
+2. KEDA polls only that repository's queue using GitHub App authentication.
+3. A matching job triggers one ACA execution.
+4. The container creates a short-lived App JWT and installation token.
+5. The bootstrap requests a repository runner-registration token.
+6. Runner registers with --ephemeral, accepts one job and exits.
+7. Container Apps execution completes; no persistent runner workspace remains.
 
 ## Retry and queue behaviour
 
-Do not automatically retry deployments at the ACA job layer during the pilot. A deployment may partially modify infrastructure before failure; an automatic duplicate execution can be unsafe. Keep the job queued while capacity starts, alert on abnormal queue duration, inspect logs and manually rerun only after checking target state.
+Do not automatically retry deployments at the ACA job layer during the pilot. An infrastructure deployment may partially change resources before failing; duplicate execution can be unsafe. Inspect state and logs before rerunning.

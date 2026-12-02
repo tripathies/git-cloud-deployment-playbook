@@ -9,8 +9,8 @@ permissions:
 jobs:
   deploy:
     # Copy into an allowlisted PRIVATE repository only.
-    # Never activate this workflow in the public playbook repository.
-    runs-on: [self-hosted, linux, x64, aca-azure-deploy]
+    # This example is for tripathies/rahulsite. Change the label per repo.
+    runs-on: [self-hosted, linux, x64, aca-rahulsite]
     environment: runner-dev
     timeout-minutes: 45
     permissions:
@@ -24,8 +24,8 @@ jobs:
           set -euo pipefail
           uname -a
           git --version
-          echo "Runner pilot completed; add Azure OIDC only after the federated identity and RBAC are verified."
+          az version
+          echo "Runner pilot completed; add Azure OIDC deployment only after federated identity and RBAC are verified."
 
 # Never route pull_request or fork-originated code to the self-hosted runner.
 # Tests, scans, Docker builds and image pushes remain on GitHub-hosted runners.
-# Each private repository has its own ACA Job and fixed repository registration URL.
