@@ -1,0 +1,99 @@
+name: Architecture and platform intake
+description: Request design review before building or making a material platform change.
+title: "[ARCH]: "
+labels: ["architecture-intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, customer data or confidential production records.
+  - type: input
+    id: work_item
+    attributes:
+      label: Business initiative / work item
+      placeholder: PROJ-1234
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Business and technical owner
+    validations:
+      required: true
+  - type: dropdown
+    id: change_type
+    attributes:
+      label: Change type
+      options:
+        - New application or service
+        - Infrastructure / landing zone
+        - Network or identity
+        - Data platform or data movement
+        - AI / model / agent
+        - CI/CD / developer platform
+        - Material architecture change
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem, users and desired outcome
+    validations:
+      required: true
+  - type: dropdown
+    id: classification
+    attributes:
+      label: Highest data classification
+      options: [Public, Internal, Confidential, Restricted or regulated, Not determined]
+    validations:
+      required: true
+  - type: textarea
+    id: residency
+    attributes:
+      label: Residency, retention and regulatory constraints
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed architecture, integrations and data flows
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Proposed risk tier
+      options:
+        - Low
+        - Medium
+        - High
+        - Critical
+    validations:
+      required: true
+  - type: input
+    id: monthly_cost
+    attributes:
+      label: Estimated monthly cost delta and assumptions
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Reuse / buy / build options considered
+    validations:
+      required: true
+  - type: textarea
+    id: resilience
+    attributes:
+      label: Operations, resilience and rollback approach
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Submitter confirmation
+      options:
+        - label: No secrets or personal/customer data are included.
+          required: true
+        - label: Accountable business and technical owners are identified.
+          required: true
