@@ -1,0 +1,58 @@
+name: Build and publish ephemeral runner image
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner_version:
+        description: Exact GitHub Actions runner release version
+        required: true
+        type: string
+      runner_sha256:
+        description: Verified SHA-256 for actions-runner-linux-x64 release tarball
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate pinned inputs
+        env:
+          RUNNER_VERSION: \${{ inputs.runner_version }}
+          RUNNER_SHA256: \${{ inputs.runner_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$RUNNER_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RUNNER_SHA256" =~ ^[a-fA-F0-9]{64}$ ]]
+
+      - name: Set image name
+        id: image
+        run: echo "name=ghcr.io/\${GITHUB_REPOSITORY_OWNER,,}/aca-github-runner" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: \${{ github.actor }}
+          password: \${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        env:
+          IMAGE: \${{ steps.image.outputs.name }}
+          RUNNER_VERSION: \${{ inputs.runner_version }}
+          RUNNER_SHA256: \${{ inputs.runner_sha256 }}
+        run: |
+          set -euo pipefail
+          docker build --file runner-platform/container/Dockerfile \
+            --build-arg RUNNER_VERSION="$RUNNER_VERSION" \
+            --build-arg RUNNER_SHA256="$RUNNER_SHA256" \
+            --tag "$IMAGE:$RUNNER_VERSION" runner-platform/container
+          docker push "$IMAGE:$RUNNER_VERSION"
+          echo "Image pushed. Resolve its manifest digest and deploy only IMAGE@sha256:<digest>."
+

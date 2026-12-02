@@ -1,0 +1,23 @@
+FROM ubuntu:24.04
+ARG DEBIAN_FRONTEND=noninteractive
+ARG RUNNER_VERSION
+ARG RUNNER_SHA256
+
+RUN test -n "$RUNNER_VERSION" && test -n "$RUNNER_SHA256" \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl git jq python3 python3-cryptography libicu74 libssl3 libkrb5-3 zlib1g liblttng-ust1 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /opt/actions-runner \
+    && curl --fail --location --retry 4 "https://github.com/actions/runner/releases/download/v\${RUNNER_VERSION}/actions-runner-linux-x64-\${RUNNER_VERSION}.tar.gz" -o /tmp/actions-runner.tar.gz \
+    && echo "\${RUNNER_SHA256}  /tmp/actions-runner.tar.gz" | sha256sum --check \
+    && tar -xzf /tmp/actions-runner.tar.gz -C /opt/actions-runner \
+    && rm -f /tmp/actions-runner.tar.gz \
+    && /opt/actions-runner/bin/installdependencies.sh
+
+RUN useradd --create-home --uid 10001 runner && chown -R runner:runner /opt/actions-runner /home/runner
+COPY --chown=runner:runner entrypoint.py /opt/entrypoint.py
+ENV RUNNER_HOME=/opt/actions-runner HOME=/home/runner PYTHONUNBUFFERED=1
+USER 10001:10001
+WORKDIR /opt/actions-runner
+ENTRYPOINT ["/usr/bin/python3", "/opt/entrypoint.py"]

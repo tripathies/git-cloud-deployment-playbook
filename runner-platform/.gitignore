@@ -1,0 +1,8 @@
+*.pem
+*.key
+*.pfx
+*.tfstate
+*.tfstate.*
+*.auto.tfvars
+local.parameters.json
+deployment.parameters.json
