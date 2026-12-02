@@ -1,0 +1,11 @@
+subscription_id     = "00000000-0000-0000-0000-000000000000"
+location            = "centralindia"
+resource_group_name = "rg-playbook-dev"
+
+tags = {
+  environment        = "dev"
+  businessDomain     = "platform-engineering"
+  costCenter         = "CHANGE-ME"
+  dataClassification = "internal"
+  managedBy          = "terraform"
+}

@@ -1,0 +1,8 @@
+# Example only. Use a distinct production storage account/container/key according
+# to the enterprise state isolation standard. Never reuse the Dev state key.
+resource_group_name  = "rg-tfstate-prod"
+storage_account_name = "sttfstatePRODCHANGE"
+container_name       = "tfstate"
+key                  = "git-cloud-playbook/prod.tfstate"
+use_oidc             = true
+use_azuread_auth     = true

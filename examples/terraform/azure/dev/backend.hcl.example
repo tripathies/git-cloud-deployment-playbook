@@ -1,0 +1,8 @@
+# Copy to backend.hcl after the state backend has been provisioned.
+# Contains metadata only; never put credentials in this file.
+resource_group_name  = "rg-tfstate-dev"
+storage_account_name = "sttfstateCHANGE"
+container_name       = "tfstate"
+key                  = "git-cloud-playbook/dev.tfstate"
+use_oidc             = true
+use_azuread_auth     = true

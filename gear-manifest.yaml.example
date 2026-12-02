@@ -1,5 +1,5 @@
 # Organisation convention; not a GitHub-reserved filename.
-# Replace with the approved enterprise CMDB / GEAR schema. Do not invent asset IDs.
+# Replace with the approved CMDB / GEAR schema. Do not invent production asset IDs.
 asset:
   gearAssetId: "PENDING-REGISTRATION"
   name: "Example platform service"
