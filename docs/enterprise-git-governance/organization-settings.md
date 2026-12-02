@@ -1,69 +1,92 @@
-# GitHub Organisation Setup Runbook
+# GitHub Organisation Settings Runbook
 
-## Teams and accountability
-Example teams; replace with approved organisation names:
-- platform-engineering — reusable workflows, runners and repository standard.
-- cloud-operations — cloud operations, state and incident response.
-- cloud-networking — VNet, routing, DNS, firewall and private access.
-- identity-security — IAM, federation and privileged access.
-- security-engineering — secure SDLC, vulnerabilities and policy.
-- enterprise-architecture — architecture decisions and standards.
-- application-engineering — app code and service ownership.
-- devops-release-approvers — designated production reviewers.
-- finops-governance — cost reviews and exceptions.
+This runbook covers controls that cannot be established by committing files.
 
-Use IdP/SCIM-managed membership where available. Grant access via teams, not ad-hoc individual grants.
+## 1. Teams and accountability
 
-## Repository roles
-Read: audit and consumers. Triage: issue management. Write: developers. Maintain: repository operations. Admin: small named owner group. Keep Admin restricted and document break-glass access.
+Example teams (replace with real organisation names):
+- `group-enterprise-architects` — cross-domain standards and exceptions.
+- `platform-engineering` — repository baseline, reusable workflows and runners.
+- `platform-secops` — CI/CD security and supply-chain controls.
+- `domain-engineering-leads` — application changes and service ownership.
+- `cloud-network-security` — firewall, routing, private DNS/endpoints.
+- `identity-security` — federation, RBAC/IAM, managed identity and secrets.
+- `cloud-operations` — IaC, state, backup and drift.
+- `finops-governance` — cost, tags, budgets and exceptions.
+- `ai-model-risk-reviewers` — prompts, model, evaluations and HITL.
+- `devops-release-approvers` — independent production release approval.
 
-## Main branch ruleset
-Target default branch main. Recommended baseline:
-- Require PR before merge.
-- Require two approvals for high-impact repositories (risk-based policy).
-- Require Code Owner review.
-- Dismiss stale approvals after material new commits.
-- Require latest reviewable push approval where policy needs it.
-- Require all conversations resolved.
-- Require named CI/security/IaC status checks.
-- Restrict force pushes and branch deletion.
-- Restrict bypass to a small audited group; include admins where supported.
-- Consider merge queue for high-volume repositories.
+Use IdP/SCIM membership where available. Grant access by team, not ad-hoc individuals.
 
-Define standard profiles (application, infrastructure, regulated/critical); avoid forcing irrelevant checks on every repository.
+## 2. Repository roles
 
-## CODEOWNERS enforcement
-1. Keep one authoritative .github/CODEOWNERS on default branch.
-2. Replace example team handles.
-3. Ensure reviewer teams have repository access; approvers need suitable write-level permissions.
-4. Test path matching with sample PRs.
-5. Enable Require review from Code Owners in ruleset/branch protection.
-6. Protect CODEOWNERS and workflow files with platform/security owners.
-CODEOWNERS routes review; it does not itself enforce merge blocking.
+| Role | Intended use |
+|---|---|
+| Read | Audit and consumers |
+| Triage | Issue/project management, no code write |
+| Write | Developers/reviewers contributing through PR |
+| Maintain | Limited repository operations |
+| Admin | Small named owner group, audited and break-glass controlled |
 
-## Protected environments
-Create dev, staging, prod-plan and production environments where needed.
+Separate GitHub repository administration from cloud production permissions.
+
+## 3. Main branch ruleset
+
+- Target default branch `main`.
+- Require a pull request before merging.
+- Require policy-appropriate approvals.
+- Require Code Owner review for protected paths.
+- Dismiss stale approvals after material changes.
+- Require latest reviewable push approval where policy requires it.
+- Require review conversations resolved and named CI/security/IaC checks.
+- Restrict force push, branch deletion and bypass.
+- Include administrators in enforcement where supported.
+- Consider merge queue for busy repositories.
+
+Use repository profiles (application, infrastructure, AI/data/regulated) so checks match the technology.
+
+## 4. CODEOWNERS enforcement
+
+1. Keep one authoritative `.github/CODEOWNERS` on the default branch.
+2. Replace `@YOUR-ORG/team` with real visible teams.
+3. Ensure teams have repository access and approval permissions.
+4. Test path matches with representative PRs.
+5. Enable **Require review from Code Owners** in ruleset/branch protection.
+6. Add an owner for CODEOWNERS itself.
+7. Re-test after team changes.
+
+CODEOWNERS routes review; it does not itself block merge.
+
+## 5. Protected environments
+
+Create separate environments where trust boundaries differ: `dev-plan`, `dev`, `staging`, `prod-plan`, `production`.
+
 For production:
-- Require designated release approver team/individuals (subject to GitHub plan support).
-- Enable prevent-self-review when available.
-- Restrict deployment branches/tags to approved refs.
-- Use environment-scoped variables and secrets.
-- Set OIDC subject/federation to the intended environment.
-- Separate plan, dev apply and production apply identities.
-- Capture release/change record and deployment evidence.
-Environment checks are configured in GitHub Settings, not by YAML alone. If required reviewer controls are unavailable on the repository plan, use an approved Azure DevOps approval gate.
+- Require designated release approvers where plan/features support it.
+- Enable prevent-self-review where available.
+- Restrict deployment branches/tags.
+- Store environment-specific variables/secrets.
+- Bind OIDC subject to intended repository/environment.
+- Separate plan/dev apply/production apply identities.
+- Capture work item, PR, commit, artifact digest, plan summary and approval.
 
-## Actions and runner governance
-- Default GITHUB_TOKEN permissions to read-only.
-- Allow approved Actions and reusable workflow sources.
-- Pin third-party Actions to full commit SHAs.
-- Restrict self-hosted runner groups to approved repositories.
-- Never expose privileged self-hosted runners to untrusted fork code.
-- Use ephemeral runners for sensitive private-network jobs.
-- Set workflow concurrency, timeouts and artifact retention.
+Environment protection is configured in GitHub Settings, not YAML. If reviewer/team support is unavailable, use an approved Azure DevOps approval gate. A personal user-owned repository has no organisation teams; team-based central governance requires an organisation.
 
-## Security capabilities
-Enable as available and approved: secret scanning, push protection, Dependabot alerts/updates, dependency review, code scanning, private vulnerability reporting and audit log monitoring.
+## 6. Actions and runner governance
 
-## Rollout
-Pilot in one non-production repository; test normal and high-risk PRs, failed checks, stale approvals, production approve/reject, emergency bypass and audit evidence. Fix friction, publish standard, roll out by repository profile.
+- Set default GITHUB_TOKEN permissions to read-only.
+- Allow only approved Actions and reusable workflow sources.
+- Pin third-party Actions to reviewed full commit SHAs.
+- Restrict runner groups to approved repositories.
+- Never expose privileged self-hosted runners to untrusted fork PRs.
+- Use ephemeral runners for private-network jobs.
+- Configure concurrency per Terraform state and production target.
+- Set timeouts, artifact retention and log redaction.
+
+## 7. Security capabilities
+
+Enable where supported and approved: secret scanning, push protection, Dependabot alerts/updates, dependency review, code scanning, private vulnerability reporting and audit log monitoring.
+
+## 8. Pilot and rollout
+
+Pilot in a non-production repository. Test normal and high-risk PR routing, failed checks, stale approvals, production approval/rejection, emergency bypass and audit evidence. Verify unauthorised deployment is blocked before broad rollout.
