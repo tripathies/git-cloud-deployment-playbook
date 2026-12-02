@@ -2,4 +2,4 @@ blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability privately
     url: https://github.com/tripathies/git-cloud-deployment-playbook/security/advisories/new
-    about: Do not post suspected vulnerabilities, secrets or exploit details in public issues.
+    about: Do not post suspected vulnerabilities, credentials or exploit details in public issues.
