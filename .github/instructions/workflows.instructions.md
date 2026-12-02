@@ -1,8 +1,8 @@
 ---
-applyTo: ".github/workflows/**/*.yml,.github/workflows/**/*.yaml"
+applyTo: ".github/workflows/*.yml,.github/workflows/*.yaml"
 ---
 # GitHub Actions instructions
-- Start with permissions: {} and grant only the permissions required by each job.
+- Start with least-privilege permissions and grant only what each job needs.
 - Grant id-token: write only to jobs that use OIDC.
 - Prefer OIDC/workload federation; never add long-lived cloud client secrets.
 - Pin third-party Actions to reviewed full commit SHAs, with readable version comments.
