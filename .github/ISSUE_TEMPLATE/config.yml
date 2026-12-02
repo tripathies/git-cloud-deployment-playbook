@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability reporting
+    url: https://github.com/YOUR-ORG/YOUR-REPO/security/advisories/new
+    about: Report suspected vulnerabilities privately. Do not open public issues.
+  - name: Production incident
+    url: https://YOUR-ORG-INCIDENT-PORTAL
+    about: Follow the approved incident process.
+  - name: Platform support
+    url: https://YOUR-ORG-SERVICE-DESK
+    about: Request repository, runner or deployment support.
