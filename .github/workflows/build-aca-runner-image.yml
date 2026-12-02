@@ -11,6 +11,10 @@ on:
         description: Verified SHA-256 of actions-runner-linux-x64 release tarball
         required: true
         type: string
+      azure_cli_package_version:
+        description: Exact Azure CLI apt package version for Ubuntu Noble (apt-cache madison azure-cli)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -27,10 +31,12 @@ jobs:
         env:
           RUNNER_VERSION: \${{ inputs.runner_version }}
           RUNNER_SHA256: \${{ inputs.runner_sha256 }}
+          AZURE_CLI_PACKAGE_VERSION: \${{ inputs.azure_cli_package_version }}
         run: |
           set -euo pipefail
           [[ "$RUNNER_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           [[ "$RUNNER_SHA256" =~ ^[a-fA-F0-9]{64}$ ]]
+          [[ "$AZURE_CLI_PACKAGE_VERSION" =~ ^[0-9][A-Za-z0-9.+:~_-]+$ ]]
 
       - name: Authenticate to GHCR
         env:
@@ -43,6 +49,7 @@ jobs:
         env:
           RUNNER_VERSION: \${{ inputs.runner_version }}
           RUNNER_SHA256: \${{ inputs.runner_sha256 }}
+          AZURE_CLI_PACKAGE_VERSION: \${{ inputs.azure_cli_package_version }}
         run: |
           set -euo pipefail
           IMAGE="ghcr.io/\${GITHUB_REPOSITORY_OWNER,,}/aca-github-runner"
@@ -50,9 +57,9 @@ jobs:
             --file runner-platform/container/Dockerfile \
             --build-arg RUNNER_VERSION="$RUNNER_VERSION" \
             --build-arg RUNNER_SHA256="$RUNNER_SHA256" \
+            --build-arg AZURE_CLI_PACKAGE_VERSION="$AZURE_CLI_PACKAGE_VERSION" \
             --tag "$IMAGE:$RUNNER_VERSION" \
             runner-platform/container
           docker push "$IMAGE:$RUNNER_VERSION"
           docker buildx imagetools inspect "$IMAGE:$RUNNER_VERSION"
-
           echo "Resolve the Digest shown above. Use IMAGE@sha256:<digest> in ACA, never a mutable tag."

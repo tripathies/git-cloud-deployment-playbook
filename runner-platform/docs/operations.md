@@ -7,7 +7,8 @@
 - Permission to create the resource group, Container Apps environment and jobs.
 - GitHub App installed on selected private repositories only.
 - GitHub App ID, installation ID and PEM private key.
-- Public GHCR runner image published and referenced by immutable digest.
+- Public GHCR runner image published and referenced by immutable digest. After the first successful push, change the GHCR package visibility to Public in GitHub Packages; otherwise an unauthenticated ACA pull fails. Never include credentials in the image.
+- Runner image build requires an exact Actions Runner version, its verified SHA-256, and an exact Azure CLI apt package version for Ubuntu Noble. Terraform is installed by deployment workflows using a pinned setup action; AKS jobs install kubectl/kubelogin only when needed.
 
 ## GitHub App
 

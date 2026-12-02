@@ -11,6 +11,11 @@ jobs:
     runs-on: [self-hosted, linux, x64, aca-rahulsite]
     timeout-minutes: 10
     steps:
+      - name: Install Terraform CLI for smoke test
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+
       - name: Verify runner
         run: |
           set -euo pipefail
@@ -19,4 +24,8 @@ jobs:
           test "$RUNNER_OS" = "Linux"
           test "$RUNNER_ARCH" = "X64"
           command -v git
+          command -v az
+          command -v terraform
+          az version
+          terraform version
           echo "Runner smoke test passed."

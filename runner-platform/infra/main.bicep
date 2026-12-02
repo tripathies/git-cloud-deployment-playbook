@@ -32,7 +32,7 @@ param logAnalyticsSharedKey string = ''
 @maxValue(2)
 param maxExecutionsPerRepository int = 1
 
-@allowed([0.5, 1, 2])
+@allowed([1, 2])
 param runnerCpu int = 1
 
 @allowed(['1Gi', '2Gi', '4Gi'])
@@ -125,11 +125,11 @@ resource runnerJobs 'Microsoft.App/jobs@2025-01-01' = [for repo in repositoryJob
             memory: runnerMemory
           }
           env: [
-            { name: 'GITHUB_OWNER', value: githubOwner }
-            { name: 'GITHUB_REPOSITORY', value: repo.repoName }
-            { name: 'GITHUB_APP_ID', value: githubAppId }
-            { name: 'GITHUB_APP_INSTALLATION_ID', value: githubAppInstallationId }
-            { name: 'RUNNER_LABEL', value: repo.runnerLabel }
+            { name: 'GITHUB_OWNER', value: githubOwner },
+            { name: 'GITHUB_REPOSITORY', value: repo.repoName },
+            { name: 'GITHUB_APP_ID', value: githubAppId },
+            { name: 'GITHUB_APP_INSTALLATION_ID', value: githubAppInstallationId },
+            { name: 'RUNNER_LABEL', value: repo.runnerLabel },
             { name: 'GITHUB_APP_PRIVATE_KEY', secretRef: 'github-app-private-key' }
           ]
         }
